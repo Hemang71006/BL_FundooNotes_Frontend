@@ -10,10 +10,25 @@ import {
   resetPassword,
 } from '../services/authService'
 
-const authState = vi.hoisted(() => ({ login: vi.fn(), notice: '' }))
+const authState = vi.hoisted(() => {
+  const state = {
+    login: vi.fn(),
+    notice: '',
+    clearAuthNotice: vi.fn(() => {
+      state.notice = ''
+    }),
+  }
+  return state
+})
+
+const SESSION_NOTICE = 'Your session has expired. Please log in again.'
 
 vi.mock('../hooks/useAuth', () => ({
-  useAuth: () => ({ login: authState.login, authNotice: authState.notice }),
+  useAuth: () => ({
+    login: authState.login,
+    authNotice: authState.notice,
+    clearAuthNotice: authState.clearAuthNotice,
+  }),
 }))
 
 vi.mock('../services/authService', () => ({
@@ -46,6 +61,7 @@ describe('authentication UI', () => {
   beforeEach(() => {
     authState.login.mockReset()
     authState.notice = ''
+    authState.clearAuthNotice.mockClear()
     registerUser.mockReset()
     requestPasswordReset.mockReset()
     resetPassword.mockReset()
@@ -76,9 +92,79 @@ describe('authentication UI', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password')
 
     firstRender.unmount()
-    authState.notice = 'Your session has expired. Please log in again.'
+    authState.clearAuthNotice.mockClear()
+    authState.notice = SESSION_NOTICE
     render(<LoginPage onNavigate={vi.fn()} />)
     expect(screen.getByRole('alert')).toHaveTextContent('Your session has expired')
+    expect(authState.clearAuthNotice).not.toHaveBeenCalled()
+  })
+
+  it('clears a stale session notice when either credential field is edited', () => {
+    authState.notice = SESSION_NOTICE
+    render(<LoginPage onNavigate={vi.fn()} />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Your session has expired')
+
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'person@example.com' } })
+    expect(authState.clearAuthNotice).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Password123' } })
+    expect(authState.clearAuthNotice).toHaveBeenCalledTimes(2)
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(authState.login).not.toHaveBeenCalled()
+  })
+
+  it('clears a stale notice on a new attempt while keeping validation errors visible', async () => {
+    authState.notice = SESSION_NOTICE
+    render(<LoginPage onNavigate={vi.fn()} />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Your session has expired')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
+
+    expect(authState.clearAuthNotice).toHaveBeenCalledTimes(1)
+    expect(await screen.findByText('Email is required')).toBeInTheDocument()
+    expect(screen.getByText('Password is required')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(authState.login).not.toHaveBeenCalled()
+  })
+
+  it('shows a fresh login API error after clearing a stale session notice', async () => {
+    authState.notice = SESSION_NOTICE
+    authState.login.mockRejectedValueOnce({
+      response: { status: 401, data: { message: 'Invalid email or password' } },
+    })
+    render(<LoginPage onNavigate={vi.fn()} />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Your session has expired')
+
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'person@example.com' } })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Password123' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password')
+    expect(screen.queryByText(SESSION_NOTICE)).not.toBeInTheDocument()
+    expect(authState.clearAuthNotice).toHaveBeenCalled()
+  })
+
+  it('prioritizes a fresh local API error over a session notice if both exist', async () => {
+    authState.login.mockRejectedValueOnce({
+      response: { status: 401, data: { message: 'Invalid email or password' } },
+    })
+    const view = render(<LoginPage onNavigate={vi.fn()} />)
+
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'person@example.com' } })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'Password123' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Log in' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Invalid email or password')
+
+    authState.notice = SESSION_NOTICE
+    view.rerender(<LoginPage onNavigate={vi.fn()} />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Invalid email or password')
+    expect(screen.queryByText(SESSION_NOTICE)).not.toBeInTheDocument()
   })
 
   it('prevents duplicate login submissions and navigates only after success', async () => {

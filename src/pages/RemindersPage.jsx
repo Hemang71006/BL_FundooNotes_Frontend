@@ -23,6 +23,7 @@ import { useSubmitGuard } from '../hooks/useSubmitGuard'
 function RemindersPage({ refreshKey = 0, onOpenNote }) {
   const guard = useSubmitGuard()
   const initialLoadRef = useRef(true)
+  const inFlightRef = useRef(null)
   const [reminders, setReminders] = useState([])
   const [upcomingIds, setUpcomingIds] = useState(() => new Set())
   const [loading, setLoading] = useState(true)
@@ -35,18 +36,27 @@ function RemindersPage({ refreshKey = 0, onOpenNote }) {
   useEffect(() => {
     let cancelled = false
     const isInitialLoad = initialLoadRef.current
-    initialLoadRef.current = false
+    const requestKey = `${retryKey}:${refreshKey}`
 
-    async function fetchReminders() {
+    let request = inFlightRef.current
+    if (!request || request.key !== requestKey) {
+      request = {
+        key: requestKey,
+        promise: Promise.resolve().then(() => Promise.all([
+          getAllReminders(),
+          getUpcomingReminders(),
+        ])),
+      }
+      inFlightRef.current = request
+    }
+
+    async function settleRequest() {
       setError('')
       if (isInitialLoad) setLoading(true)
       else setRefreshing(true)
 
       try {
-        const [allResponse, upcomingResponse] = await Promise.all([
-          getAllReminders(),
-          getUpcomingReminders(),
-        ])
+        const [allResponse, upcomingResponse] = await request.promise
 
         if (!Array.isArray(allResponse.data) || !Array.isArray(upcomingResponse.data)) {
           throw new Error('The backend returned an unexpected reminders response.')
@@ -55,6 +65,7 @@ function RemindersPage({ refreshKey = 0, onOpenNote }) {
         if (!cancelled) {
           setReminders(allResponse.data)
           setUpcomingIds(new Set(upcomingResponse.data.map((reminder) => reminder.id)))
+          initialLoadRef.current = false
         }
       } catch (requestError) {
         if (!cancelled) {
@@ -62,6 +73,7 @@ function RemindersPage({ refreshKey = 0, onOpenNote }) {
           setMessage('')
         }
       } finally {
+        if (inFlightRef.current === request) inFlightRef.current = null
         if (!cancelled) {
           if (isInitialLoad) setLoading(false)
           else setRefreshing(false)
@@ -69,7 +81,7 @@ function RemindersPage({ refreshKey = 0, onOpenNote }) {
       }
     }
 
-    fetchReminders()
+    settleRequest()
 
     return () => {
       cancelled = true
