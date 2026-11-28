@@ -167,6 +167,24 @@ describe('DashboardPage', () => {
     })
   })
 
+  it('keeps restore and permanent delete available for trashed notes', async () => {
+    const trashedNote = { ...sampleNote, id: 2, title: 'Trashed note', trashed: true }
+    searchNotes.mockResolvedValue({ data: [trashedNote] })
+    render(<DashboardPage />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Trash' }))
+
+    expect(await screen.findByText('Trashed note')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Restore note' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Permanently delete note' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Restore note' }))
+    await waitFor(() => expect(restoreNote).toHaveBeenCalledWith(2))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Permanently delete note' }))
+    await waitFor(() => expect(deleteNote).toHaveBeenCalledWith(2))
+  })
+
   it('shows a label loading error and recovers with Retry', async () => {
     getLabels
       .mockRejectedValueOnce(new Error('Backend labels failed'))

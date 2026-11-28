@@ -16,7 +16,7 @@ import { validateEmail } from '../utils/validators'
  */
 
 function LoginPage({ onNavigate }) {
-  const { login, authNotice } = useAuth()
+  const { login, authNotice, clearAuthNotice } = useAuth()
   const guard = useSubmitGuard()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -24,8 +24,13 @@ function LoginPage({ onNavigate }) {
   const [apiError, setApiError] = useState('')
   const [loading, setLoading] = useState(false)
 
+  // Fresh page-local API errors outrank a stored auth notice. Stale notices are
+  // cleared when the user edits either credential or starts a new submission.
+  const visibleError = apiError || authNotice
+
   const handleSubmit = async (event) => {
     event.preventDefault()
+    clearAuthNotice()
 
     const nextErrors = {
       email: validateEmail(email),
@@ -82,6 +87,7 @@ function LoginPage({ onNavigate }) {
             setEmail(value)
             setErrors((current) => ({ ...current, email: '' }))
             setApiError('')
+            clearAuthNotice()
           }}
           error={errors.email}
           placeholder="you@example.com"
@@ -98,6 +104,7 @@ function LoginPage({ onNavigate }) {
             setPassword(value)
             setErrors((current) => ({ ...current, password: '' }))
             setApiError('')
+            clearAuthNotice()
           }}
           error={errors.password}
           placeholder="Enter your password"
@@ -114,8 +121,8 @@ function LoginPage({ onNavigate }) {
           Forgot password?
         </button>
 
-        {(authNotice || apiError) && (
-          <p className="auth-error" role="alert">{authNotice || apiError}</p>
+        {visibleError && (
+          <p className="auth-error" role="alert">{visibleError}</p>
         )}
 
         <button type="submit" className="auth-primary-button" disabled={loading}>

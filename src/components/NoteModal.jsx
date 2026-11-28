@@ -379,11 +379,13 @@ function NoteModalPanel({
                     )}
                   </section>
                 )}
-                <div className="note-modal-actions">
-                  <button type="button" onClick={() => setEditing(true)} disabled={busy}>
-                    Edit
-                  </button>
-                </div>
+                {!note.trashed && (
+                  <div className="note-modal-actions">
+                    <button type="button" onClick={() => setEditing(true)} disabled={busy}>
+                      Edit
+                    </button>
+                  </div>
+                )}
               </>
             )}
           </>

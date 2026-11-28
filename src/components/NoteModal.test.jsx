@@ -76,6 +76,23 @@ describe('NoteModal', () => {
     expect(await screen.findByText('Detail note')).toBeInTheDocument()
   })
 
+  it('hides Edit for a trashed note while keeping it viewable', async () => {
+    getNoteById.mockResolvedValueOnce({ data: { ...note, trashed: true } })
+    renderModal()
+
+    expect(await screen.findByRole('heading', { name: 'Detail note' })).toBeInTheDocument()
+    expect(screen.getByText('Detail description')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
+  })
+
+  it('keeps Edit available for a normal note', async () => {
+    renderModal()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Edit' }))
+
+    expect(await screen.findByRole('heading', { name: 'Edit note' })).toBeInTheDocument()
+  })
+
   it('does not claim label success when the refreshed notes request fails', async () => {
     const onLabelAction = vi.fn().mockResolvedValueOnce(false)
     renderModal(onLabelAction)

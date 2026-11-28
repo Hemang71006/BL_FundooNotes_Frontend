@@ -36,6 +36,7 @@ function AuthProvider({ children }) {
   const [session, setSession] = useState(initialState.session)
   const [status, setStatus] = useState(initialState.status)
   const [authNotice, setAuthNotice] = useState('')
+  const clearAuthNotice = useCallback(() => setAuthNotice(''), [])
 
   const handleUnauthorized = useCallback(() => {
     clearAuthSession()
@@ -50,13 +51,13 @@ function AuthProvider({ children }) {
   }, [handleUnauthorized])
 
   const login = useCallback(async (credentials) => {
-    setAuthNotice('')
+    clearAuthNotice()
     const response = await loginUser(credentials)
     const nextSession = saveAuthSession(response.data)
     setSession(nextSession)
     setStatus('authenticated')
     return response.data
-  }, [])
+  }, [clearAuthNotice])
 
   const logout = useCallback(async () => {
     const currentSession = getAuthSession()
@@ -72,22 +73,23 @@ function AuthProvider({ children }) {
       clearAuthSession()
       setSession(null)
       setStatus('unauthenticated')
-      setAuthNotice('')
+      clearAuthNotice()
     }
 
     return remoteLogoutSucceeded
-  }, [])
+  }, [clearAuthNotice])
 
   const value = useMemo(() => ({
     user: session?.user || null,
     token: session?.token || null,
     status,
     authNotice,
+    clearAuthNotice,
     isAuthenticated: status === 'authenticated',
     isRestoring: status === 'restoring',
     login,
     logout,
-  }), [authNotice, login, logout, session, status])
+  }), [authNotice, clearAuthNotice, login, logout, session, status])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
