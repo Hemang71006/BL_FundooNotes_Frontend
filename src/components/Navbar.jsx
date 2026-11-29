@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import SearchBar from './SearchBar'
+import ThemeToggle from './ThemeToggle'
 import { useSubmitGuard } from '../hooks/useSubmitGuard'
 
 /*
@@ -42,6 +43,7 @@ function Navbar({ authActions, searchQuery = '', onSearchChange, onClearSearch }
       />
       {authActions?.onLogout ? (
         <div className="navbar-auth-actions">
+          <ThemeToggle />
           <button
             type="button"
             className="navbar-register"
@@ -54,6 +56,7 @@ function Navbar({ authActions, searchQuery = '', onSearchChange, onClearSearch }
         </div>
       ) : authActions ? (
         <div className="navbar-auth-actions">
+          <ThemeToggle />
           <button type="button" onClick={authActions.onLogin}>Log in</button>
           <button type="button" className="navbar-register" onClick={authActions.onRegister}>Register</button>
         </div>

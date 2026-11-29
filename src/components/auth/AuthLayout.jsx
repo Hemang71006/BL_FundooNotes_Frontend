@@ -1,3 +1,5 @@
+import ThemeToggle from '../ThemeToggle'
+
 /*
  * Project: Fundoo Notes Frontend
  * Module: Authentication Layout
@@ -10,6 +12,7 @@ function AuthLayout({ title, subtitle, children, onNavigate }) {
   return (
     <main className="auth-page">
       <section className="auth-card" aria-labelledby="auth-title">
+        <ThemeToggle className="auth-theme-toggle" />
         <button
           type="button"
           className="auth-brand"
