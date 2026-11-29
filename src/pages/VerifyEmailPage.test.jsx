@@ -1,3 +1,4 @@
+import { StrictMode } from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import VerifyEmailPage from './VerifyEmailPage'
@@ -35,6 +36,25 @@ describe('VerifyEmailPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Go to log in' }))
     expect(onNavigate).toHaveBeenCalledWith('login')
+  })
+
+  it('keeps the verification result when StrictMode replays the effect', async () => {
+    window.history.replaceState({}, '', '/verify-email?token=strict-token')
+    verifyEmail.mockResolvedValueOnce({
+      data: { message: 'Email verified successfully. You can now log in.' },
+    })
+
+    render(
+      <StrictMode>
+        <VerifyEmailPage onNavigate={vi.fn()} />
+      </StrictMode>,
+    )
+
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(
+      'Email verified successfully',
+    ))
+    expect(verifyEmail).toHaveBeenCalledTimes(1)
+    expect(window.location.pathname).toBe('/')
   })
 
   it('shows an invalid-token error and resends a fresh link', async () => {

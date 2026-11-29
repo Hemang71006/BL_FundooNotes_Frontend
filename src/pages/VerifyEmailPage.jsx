@@ -28,7 +28,8 @@ function clearTokenFromUrl() {
 
 function VerifyEmailPage({ onNavigate }) {
   const token = new URLSearchParams(window.location.search).get('token')
-  const attempted = useRef(false)
+  const attemptedToken = useRef(null)
+  const mounted = useRef(false)
 
   const [status, setStatus] = useState(token ? 'verifying' : 'error')
   const [message, setMessage] = useState(
@@ -40,14 +41,17 @@ function VerifyEmailPage({ onNavigate }) {
   const [resendMessage, setResendMessage] = useState('')
 
   useEffect(() => {
-    if (!token || attempted.current) return
+    // StrictMode replays effects in development. Keep the mounted flag true on
+    // the replay so the in-flight verification can still update the UI, while
+    // tracking the attempted token to avoid sending the single-use link twice.
+    mounted.current = true
+    if (!token || attemptedToken.current === token) return undefined
 
-    attempted.current = true
-    let active = true
+    attemptedToken.current = token
 
     verifyEmail(token)
       .then((response) => {
-        if (!active) return
+        if (!mounted.current) return
         clearTokenFromUrl()
         setStatus('success')
         setMessage(getSuccessMessage(
@@ -56,13 +60,13 @@ function VerifyEmailPage({ onNavigate }) {
         ))
       })
       .catch((error) => {
-        if (!active) return
+        if (!mounted.current) return
         setStatus('error')
         setMessage(getApiErrorDetails(error).message)
       })
 
     return () => {
-      active = false
+      mounted.current = false
     }
   }, [token])
 
