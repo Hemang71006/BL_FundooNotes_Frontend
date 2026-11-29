@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { NOTE_COLORS, isHexColor } from '../constants/colors'
 import { getApiErrorDetails } from '../utils/apiError'
 import { useSubmitGuard } from '../hooks/useSubmitGuard'
 
@@ -52,8 +53,8 @@ function LabelManager({ labels, loading, error, onRetry, onCreate, onUpdate, onD
     } else if (name.trim().length > LABEL_NAME_LIMIT) {
       nextErrors.name = 'Label name cannot exceed 50 characters.'
     }
-    if (color.length > LABEL_COLOR_LIMIT) {
-      nextErrors.color = 'Label color cannot exceed 7 characters.'
+    if (color.trim() && !isHexColor(color)) {
+      nextErrors.color = 'Use a hex color such as #F4B400.'
     }
 
     setFieldErrors(nextErrors)
@@ -186,8 +187,35 @@ function LabelManager({ labels, loading, error, onRetry, onCreate, onUpdate, onD
               aria-invalid={Boolean(fieldErrors.color)}
               aria-describedby={fieldErrors.color ? 'label-color-error' : 'label-color-help'}
             />
-            {fieldErrors.color && <span id="label-color-error" className="label-error">{fieldErrors.color}</span>}
-            <span id="label-color-help" className="label-help">Backend accepts an optional color value up to 7 characters.</span>
+            {fieldErrors.color && <span id="label-color-error" className="label-error" role="alert">{fieldErrors.color}</span>}
+            <div className="label-color-options" aria-label="Suggested label colors">
+              {NOTE_COLORS.map((option) => (
+                <button
+                  key={option.name}
+                  type="button"
+                  className={color.trim().toLowerCase() === option.value.toLowerCase()
+                    ? 'label-color-option selected'
+                    : 'label-color-option'}
+                  onClick={() => {
+                    setColor(option.value)
+                    setFieldErrors((current) => ({ ...current, color: '' }))
+                    setFormError('')
+                    setFormSuccess('')
+                  }}
+                  disabled={pending}
+                  aria-label={`${option.name} label color`}
+                  aria-pressed={color.trim().toLowerCase() === option.value.toLowerCase()}
+                  title={option.name}
+                >
+                  <span
+                    className="label-color-swatch"
+                    aria-hidden="true"
+                    style={{ backgroundColor: option.hex }}
+                  />
+                </button>
+              ))}
+            </div>
+            <span id="label-color-help" className="label-help">Choose a suggested color or enter a hex value such as #F4B400.</span>
           </div>
           {formError && <p className="label-error" role="alert">{formError}</p>}
           {formSuccess && !formError && !error && (

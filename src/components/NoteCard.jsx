@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { safeColor } from '../constants/colors'
 import { useSubmitGuard } from '../hooks/useSubmitGuard'
 
 /*
@@ -17,6 +18,8 @@ function NoteCard({ note, onOpen, onAction, view = 'Notes' }) {
   const description = note.description?.trim() || 'No description'
   const isTrashView = view === 'Trash'
   const isArchiveView = view === 'Archive'
+  const cardColor = safeColor(note.color)
+  const cardStyle = cardColor ? { backgroundColor: cardColor, borderColor: cardColor } : undefined
 
   const handleAction = async (event, actionName) => {
     event.stopPropagation()
@@ -40,7 +43,11 @@ function NoteCard({ note, onOpen, onAction, view = 'Notes' }) {
   }
 
   return (
-    <article className={`note-card ${note.pinned ? 'pinned' : ''}`} aria-busy={Boolean(pendingAction)}>
+    <article
+      className={`note-card ${note.pinned ? 'pinned' : ''}`}
+      style={cardStyle}
+      aria-busy={Boolean(pendingAction)}
+    >
       <button
         type="button"
         className="note-card-content"

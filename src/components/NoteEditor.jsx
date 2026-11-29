@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { NOTE_COLORS, safeColor } from '../constants/colors'
 import { getApiErrorDetails } from '../utils/apiError'
 import { useSubmitGuard } from '../hooks/useSubmitGuard'
 
@@ -18,6 +19,7 @@ function NoteEditor({ mode = 'create', note, onSave, onCancel, onBusyChange }) {
   const onBusyChangeRef = useRef(onBusyChange)
   const [title, setTitle] = useState(mode === 'edit' ? note?.title || '' : '')
   const [description, setDescription] = useState(mode === 'edit' ? note?.description || '' : '')
+  const [color, setColor] = useState(mode === 'edit' ? safeColor(note?.color) : '')
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const [apiError, setApiError] = useState('')
@@ -66,6 +68,7 @@ function NoteEditor({ mode = 'create', note, onSave, onCancel, onBusyChange }) {
       await onSave({
         title: title.trim(),
         description: description.trim(),
+        color: color || null,
       })
     } catch (error) {
       if (!guard.isCurrent(requestId)) return
@@ -140,6 +143,30 @@ function NoteEditor({ mode = 'create', note, onSave, onCancel, onBusyChange }) {
         )}
         <span className="field-count">{description.length}/{DESCRIPTION_LIMIT}</span>
       </div>
+
+      <fieldset className="note-editor-field note-color-field" disabled={saving}>
+        <legend>Note color</legend>
+        <div className="note-color-options">
+          {NOTE_COLORS.map((option) => (
+            <button
+              key={option.name}
+              type="button"
+              className={color === option.value ? 'note-color-option selected' : 'note-color-option'}
+              onClick={() => setColor(option.value)}
+              aria-label={`${option.name} note color`}
+              aria-pressed={color === option.value}
+              title={option.name}
+            >
+              <span
+                className="note-color-swatch"
+                aria-hidden="true"
+                style={{ backgroundColor: option.hex }}
+              />
+              <span>{option.name}</span>
+            </button>
+          ))}
+        </div>
+      </fieldset>
 
       {apiError && <p className="note-editor-api-error" role="alert">{apiError}</p>}
 
