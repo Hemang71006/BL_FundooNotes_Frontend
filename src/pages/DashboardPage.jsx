@@ -4,6 +4,7 @@ import Sidebar from '../components/Sidebar'
 import NoteEditor from '../components/NoteEditor'
 import NoteModal from '../components/NoteModal'
 import LabelManager from '../components/LabelManager'
+import ExcelTools from '../components/ExcelTools'
 import RemindersPage from './RemindersPage'
 import {
   archiveNote,
@@ -418,16 +419,19 @@ function DashboardPage({ searchQuery = '', onClearSearch }) {
                           : `Notes with the ${selectedLabel?.name || 'selected'} label.`}
             </p>
           </div>
-          {activeView === 'Notes' && (
-            <button
-              type="button"
-              className="create-note-button"
-              onClick={() => setCreating(true)}
-              disabled={creating || savingNote}
-            >
-              Create note
-            </button>
-          )}
+          <div className="dashboard-heading-actions">
+            <ExcelTools onImported={refreshNotes} />
+            {activeView === 'Notes' && (
+              <button
+                type="button"
+                className="create-note-button"
+                onClick={() => setCreating(true)}
+                disabled={creating || savingNote}
+              >
+                Create note
+              </button>
+            )}
+          </div>
         </div>
 
         {successMessage && !error && (
