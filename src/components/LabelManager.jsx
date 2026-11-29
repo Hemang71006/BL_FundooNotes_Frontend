@@ -223,7 +223,16 @@ function LabelManager({ labels, loading, error, onRetry, onCreate, onUpdate, onD
             {labels.map((label) => (
               <li key={label.id}>
                 <span className="managed-label-name">{label.name}</span>
-                {label.color && <span className="managed-label-color">{label.color}</span>}
+                {label.color && (
+                  <>
+                    <span
+                      className="managed-label-color-swatch"
+                      style={{ backgroundColor: label.color }}
+                      aria-hidden="true"
+                    />
+                    <span className="managed-label-color">{label.color}</span>
+                  </>
+                )}
                 <button
                   type="button"
                   onClick={() => startEditing(label)}

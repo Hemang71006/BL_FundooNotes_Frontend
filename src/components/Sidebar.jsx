@@ -67,7 +67,13 @@ function Sidebar({
                   aria-current={selectedLabelId === label.id ? 'page' : undefined}
                   onClick={() => onSelectLabel?.(label)}
                 >
-                  <span className="sidebar-label-dot" aria-hidden="true">●</span>
+                  <span
+                    className="sidebar-label-dot"
+                    aria-hidden="true"
+                    style={label.color ? { color: label.color } : undefined}
+                  >
+                    ●
+                  </span>
                   <span>{label.name}</span>
                 </button>
               </li>
