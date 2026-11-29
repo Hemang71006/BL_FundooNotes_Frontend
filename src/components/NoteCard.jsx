@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { safeColor } from '../constants/colors'
+import { getNoteColorStyle, safeColor } from '../constants/colors'
 import { useSubmitGuard } from '../hooks/useSubmitGuard'
 
 /*
@@ -20,7 +20,7 @@ function NoteCard({ note, onOpen, onAction, view = 'Notes' }) {
   const isArchiveView = view === 'Archive'
   const cardColor = safeColor(note.color)
   const cardStyle = cardColor
-    ? { backgroundColor: cardColor, borderColor: cardColor, '--note-color': cardColor }
+    ? { backgroundColor: cardColor, borderColor: cardColor, ...getNoteColorStyle(cardColor) }
     : undefined
   const cardClassName = [
     'note-card',
