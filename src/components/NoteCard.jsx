@@ -19,7 +19,14 @@ function NoteCard({ note, onOpen, onAction, view = 'Notes' }) {
   const isTrashView = view === 'Trash'
   const isArchiveView = view === 'Archive'
   const cardColor = safeColor(note.color)
-  const cardStyle = cardColor ? { backgroundColor: cardColor, borderColor: cardColor } : undefined
+  const cardStyle = cardColor
+    ? { backgroundColor: cardColor, borderColor: cardColor, '--note-color': cardColor }
+    : undefined
+  const cardClassName = [
+    'note-card',
+    cardColor ? 'note-card--colored' : '',
+    note.pinned ? 'pinned' : '',
+  ].filter(Boolean).join(' ')
 
   const handleAction = async (event, actionName) => {
     event.stopPropagation()
@@ -44,7 +51,7 @@ function NoteCard({ note, onOpen, onAction, view = 'Notes' }) {
 
   return (
     <article
-      className={`note-card ${note.pinned ? 'pinned' : ''}`}
+      className={cardClassName}
       style={cardStyle}
       aria-busy={Boolean(pendingAction)}
     >

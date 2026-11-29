@@ -507,7 +507,7 @@
 
 .dashboard-heading-actions {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: flex-end;
   flex-wrap: wrap;
   gap: 12px;
@@ -524,18 +524,26 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+  min-height: 38px;
 }
 
 .excel-tools-actions label {
   color: #555555;
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .excel-tools-actions input[type='file'] {
   max-width: 190px;
+  min-height: 38px;
+  padding: 6px 8px;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+  background: #ffffff;
   color: #555555;
   font-size: 12px;
+  align-self: center;
 }
 
 .excel-tools-actions button {
@@ -578,14 +586,19 @@
 }
 
 .create-note-button {
+  display: inline-flex;
   flex-shrink: 0;
-  padding: 11px 16px;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 16px;
   border: none;
   border-radius: 8px;
   background: #fbbc04;
   color: #3b2e00;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .dashboard-success {
@@ -1782,8 +1795,17 @@
 
 /* Dark theme overrides */
 :root[data-theme='dark'] {
-  color: #e8eaed;
-  background-color: #15171b;
+  --dark-bg: #121418;
+  --dark-surface: #1c1f24;
+  --dark-surface-raised: #262a31;
+  --dark-border: #343a42;
+  --dark-text: #e8eaed;
+  --dark-text-muted: #aab1bb;
+  --dark-accent: #fbbc04;
+  --dark-accent-text: #3b2e00;
+
+  color: var(--dark-text);
+  background-color: var(--dark-bg);
   color-scheme: dark;
 }
 
@@ -1791,7 +1813,7 @@
 [data-theme='dark'] .auth-page,
 [data-theme='dark'] .app-container,
 [data-theme='dark'] .main-content {
-  background-color: #15171b;
+  background-color: var(--dark-bg);
 }
 
 [data-theme='dark'] .auth-page {
@@ -1801,14 +1823,40 @@
 [data-theme='dark'] .navbar,
 [data-theme='dark'] .auth-card,
 [data-theme='dark'] .dashboard-sidebar,
-[data-theme='dark'] .note-card,
 [data-theme='dark'] .note-modal,
 [data-theme='dark'] .label-manager,
 [data-theme='dark'] .reminder-form,
 [data-theme='dark'] .reminder-card {
-  border-color: #3c4048;
-  background-color: #22252a;
-  color: #e8eaed;
+  border-color: var(--dark-border);
+  background-color: var(--dark-surface);
+  color: var(--dark-text);
+}
+
+[data-theme='dark'] .note-card,
+[data-theme='dark'] .note-card--colored {
+  border-color: var(--dark-border) !important;
+  background-color: var(--dark-surface) !important;
+  color: var(--dark-text);
+}
+
+[data-theme='dark'] .note-card--colored {
+  border-left: 4px solid var(--note-color, var(--dark-accent));
+  border-left-color: var(--note-color, var(--dark-accent)) !important;
+}
+
+[data-theme='dark'] .note-card.pinned {
+  border-top-color: var(--dark-accent) !important;
+}
+
+[data-theme='dark'] .note-card-content {
+  border-color: transparent;
+  background-color: transparent;
+  color: inherit;
+}
+
+[data-theme='dark'] .note-card-content:focus-visible {
+  outline: 2px solid var(--dark-accent);
+  outline-offset: 4px;
 }
 
 [data-theme='dark'] .note-modal-backdrop,
@@ -1821,7 +1869,7 @@
 [data-theme='dark'] .auth-heading h1,
 [data-theme='dark'] .note-card-title,
 [data-theme='dark'] .dashboard-heading h1,
-[data-theme='dark'] .dashboard-heading p,
+[data-theme='dark'] .dashboard-empty h2,
 [data-theme='dark'] .notes-section h2,
 [data-theme='dark'] .sidebar-label-heading h2,
 [data-theme='dark'] .label-list-heading h3,
@@ -1829,27 +1877,30 @@
 [data-theme='dark'] .note-editor-field label,
 [data-theme='dark'] .label-form-field label,
 [data-theme='dark'] .note-color-field legend {
-  color: #e8eaed;
+  color: var(--dark-text);
 }
 
 [data-theme='dark'] .navbar-tagline,
 [data-theme='dark'] .auth-heading p,
 [data-theme='dark'] .auth-link-copy,
 [data-theme='dark'] .note-card-description,
+[data-theme='dark'] .dashboard-heading p,
 [data-theme='dark'] .dashboard-status,
 [data-theme='dark'] .dashboard-empty,
 [data-theme='dark'] .sidebar-label-message,
 [data-theme='dark'] .label-help,
-[data-theme='dark'] .reminder-meta {
-  color: #b8bdc5;
+[data-theme='dark'] .reminder-meta,
+[data-theme='dark'] .excel-help,
+[data-theme='dark'] .excel-job-id {
+  color: var(--dark-text-muted);
 }
 
 [data-theme='dark'] input,
 [data-theme='dark'] textarea,
 [data-theme='dark'] select {
-  border-color: #4a4f57;
-  background-color: #2c3036;
-  color: #e8eaed;
+  border-color: var(--dark-border);
+  background-color: var(--dark-surface-raised);
+  color: var(--dark-text);
 }
 
 [data-theme='dark'] input::placeholder,
@@ -1858,30 +1909,88 @@
 }
 
 [data-theme='dark'] button {
-  border-color: #4a4f57;
-  background-color: #2c3036;
-  color: #e8eaed;
+  border-color: var(--dark-border);
+  background-color: var(--dark-surface-raised);
+  color: var(--dark-text);
+}
+
+[data-theme='dark'] button:focus-visible,
+[data-theme='dark'] input:focus-visible,
+[data-theme='dark'] textarea:focus-visible,
+[data-theme='dark'] select:focus-visible {
+  outline: 2px solid var(--dark-accent);
+  outline-offset: 2px;
+}
+
+[data-theme='dark'] .excel-tools-actions button,
+[data-theme='dark'] .clear-filters-button,
+[data-theme='dark'] .note-card-actions button,
+[data-theme='dark'] .dashboard-error button {
+  border-color: var(--dark-border);
+  background-color: var(--dark-surface-raised);
+  color: var(--dark-text);
 }
 
 [data-theme='dark'] .auth-primary-button,
 [data-theme='dark'] .navbar-auth-actions .navbar-register,
 [data-theme='dark'] .create-note-button,
 [data-theme='dark'] .note-editor-save,
-[data-theme='dark'] .label-primary-button {
-  border-color: #fbbc04;
-  background-color: #fbbc04;
-  color: #3b2e00;
+[data-theme='dark'] .label-primary-button,
+[data-theme='dark'] .excel-tools-actions .excel-import-button {
+  border-color: var(--dark-accent);
+  background-color: var(--dark-accent);
+  color: var(--dark-accent-text);
 }
 
 [data-theme='dark'] .sidebar-item.active,
 [data-theme='dark'] .sidebar-label.active,
 [data-theme='dark'] .filter-chip {
-  background-color: #3a3f47;
-  color: #ffffff;
+  border-color: var(--dark-accent);
+  background-color: #353021;
+  color: var(--dark-text);
+}
+
+[data-theme='dark'] .sidebar-item:not(:disabled):not(.active):hover,
+[data-theme='dark'] .sidebar-label:not(.active):hover,
+[data-theme='dark'] .sidebar-label-heading button:hover,
+[data-theme='dark'] .sidebar-label-error button:hover,
+[data-theme='dark'] .excel-tools-actions button:not(:disabled):hover,
+[data-theme='dark'] .note-card-actions button:not(:disabled):hover,
+[data-theme='dark'] .clear-filters-button:hover,
+[data-theme='dark'] .theme-toggle:hover {
+  border-color: var(--dark-border);
+  background-color: #32373f;
+  color: var(--dark-text);
+}
+
+[data-theme='dark'] .excel-tools-actions .excel-import-button:not(:disabled):hover {
+  border-color: var(--dark-accent);
+  background-color: #ffd25a;
+  color: var(--dark-accent-text);
 }
 
 [data-theme='dark'] .note-card-actions {
-  border-top-color: #3c4048;
+  border-top-color: var(--dark-border);
+}
+
+[data-theme='dark'] .note-card-actions .note-delete-action {
+  border-color: #7a4440;
+  color: #ffcdd2;
+}
+
+[data-theme='dark'] .note-card-actions .note-delete-action:not(:disabled):hover {
+  border-color: #a35a54;
+  background-color: #3d2424;
+  color: #ffcdd2;
+}
+
+[data-theme='dark'] .pin-indicator {
+  background-color: #3b321c;
+  color: #ffe8a3;
+}
+
+[data-theme='dark'] .excel-status {
+  color: #8fe0a3;
 }
 
 [data-theme='dark'] .auth-success,
@@ -1894,7 +2003,8 @@
 [data-theme='dark'] .auth-error,
 [data-theme='dark'] .dashboard-error,
 [data-theme='dark'] .note-action-error,
-[data-theme='dark'] .label-error {
+[data-theme='dark'] .label-error,
+[data-theme='dark'] .excel-error {
   background-color: #3d2424;
   color: #ffcdd2;
 }
