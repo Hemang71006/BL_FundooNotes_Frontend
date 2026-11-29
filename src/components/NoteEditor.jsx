@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getApiErrorDetails } from '../utils/apiError'
 import { useSubmitGuard } from '../hooks/useSubmitGuard'
 
@@ -15,11 +15,23 @@ const DESCRIPTION_LIMIT = 5000
 
 function NoteEditor({ mode = 'create', note, onSave, onCancel, onBusyChange }) {
   const guard = useSubmitGuard()
+  const onBusyChangeRef = useRef(onBusyChange)
   const [title, setTitle] = useState(mode === 'edit' ? note?.title || '' : '')
   const [description, setDescription] = useState(mode === 'edit' ? note?.description || '' : '')
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
   const [apiError, setApiError] = useState('')
+
+  useEffect(() => {
+    onBusyChangeRef.current = onBusyChange
+  }, [onBusyChange])
+
+  // The parent owns the busy flag. If this editor unmounts while a save is
+  // still in flight (for example, the dashboard closes it immediately after
+  // a successful create), the submit guard can no longer release that flag.
+  // Releasing it on unmount prevents the parent's Create button from staying
+  // disabled until a full page refresh.
+  useEffect(() => () => onBusyChangeRef.current?.(false), [])
 
   const validate = () => {
     const nextErrors = {}

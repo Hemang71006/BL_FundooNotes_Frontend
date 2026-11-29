@@ -122,6 +122,59 @@ describe('DashboardPage', () => {
     expect(await screen.findByText('Created note')).toBeInTheDocument()
   })
 
+  it('allows creating multiple notes consecutively without refreshing', async () => {
+    const firstCreated = { ...sampleNote, id: 9, title: 'First created note' }
+    const secondCreated = { ...sampleNote, id: 10, title: 'Second created note' }
+    getAllNotes
+      .mockResolvedValueOnce({ data: [] })
+      .mockResolvedValueOnce({ data: [firstCreated] })
+      .mockResolvedValueOnce({ data: [firstCreated, secondCreated] })
+
+    render(<DashboardPage />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Create note' }))
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'First created note' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('First created note')).toBeInTheDocument()
+
+    const createButton = screen.getByRole('button', { name: 'Create note' })
+    expect(createButton).not.toBeDisabled()
+
+    fireEvent.click(createButton)
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Second created note' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    expect(await screen.findByText('Second created note')).toBeInTheDocument()
+    await waitFor(() => expect(createNote).toHaveBeenCalledTimes(2))
+    expect(screen.getByRole('button', { name: 'Create note' })).not.toBeDisabled()
+  })
+
+  it('re-enables Create note when the refresh outlives the editor modal', async () => {
+    const refresh = createDeferred()
+    getAllNotes
+      .mockResolvedValueOnce({ data: [] })
+      .mockReturnValueOnce(refresh.promise)
+
+    render(<DashboardPage />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Create note' }))
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Slow refresh note' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
+
+    await waitFor(() => expect(createNote).toHaveBeenCalledTimes(1))
+    await waitFor(() => {
+      expect(screen.queryByRole('heading', { name: 'Create note' })).not.toBeInTheDocument()
+    })
+
+    await act(async () => {
+      refresh.resolve({ data: [{ ...sampleNote, id: 11, title: 'Slow refresh note' }] })
+      await refresh.promise
+    })
+
+    expect(await screen.findByText('Slow refresh note')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Create note' })).not.toBeDisabled()
+  })
+
   it('keeps the editor open with an error when creation fails', async () => {
     createNote.mockRejectedValueOnce({
       response: { status: 400, data: { message: 'Backend create failed' } },

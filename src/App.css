@@ -1121,6 +1121,14 @@
   font-size: 12px;
 }
 
+.managed-label-color-swatch {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: 50%;
+}
+
 .managed-label-list .label-delete-button {
   color: #b42318;
 }
