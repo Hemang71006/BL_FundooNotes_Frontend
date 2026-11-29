@@ -24,6 +24,14 @@ export function resetPassword(request) {
   return apiClient.post('/auth/reset-password', request)
 }
 
+export function verifyEmail(token) {
+  return apiClient.post('/auth/verify-email', { token })
+}
+
+export function resendVerificationEmail(email) {
+  return apiClient.post('/auth/resend-verification-email', { email })
+}
+
 export function logoutUser(token) {
   return apiClient.post('/auth/logout', null, {
     headers: {

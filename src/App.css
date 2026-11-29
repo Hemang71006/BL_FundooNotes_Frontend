@@ -288,6 +288,15 @@
   text-align: center;
 }
 
+.auth-info {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff8e1;
+  color: #6b4e00;
+  font-size: 13px;
+  text-align: center;
+}
+
 .auth-loading {
   min-height: 100vh;
   display: grid;

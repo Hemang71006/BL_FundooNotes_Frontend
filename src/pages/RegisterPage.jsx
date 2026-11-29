@@ -76,7 +76,7 @@ function RegisterPage({ onNavigate }) {
       if (!guard.isCurrent(requestId)) return
       setSuccessMessage(getSuccessMessage(
         response,
-        'Account created successfully. You can now log in.',
+        'Account created successfully. Check your email for a verification link.',
       ))
     } catch (error) {
       if (!guard.isCurrent(requestId)) return
@@ -163,7 +163,16 @@ function RegisterPage({ onNavigate }) {
 
         {apiError && <p className="auth-error" role="alert">{apiError}</p>}
         {successMessage && !apiError && (
-          <p className="auth-success" role="status">{successMessage}</p>
+          <>
+            <p className="auth-success" role="status">{successMessage}</p>
+            <button
+              type="button"
+              className="auth-text-button auth-align-right"
+              onClick={() => onNavigate('verify-email')}
+            >
+              Need a new link?
+            </button>
+          </>
         )}
 
         <button type="submit" className="auth-primary-button" disabled={loading}>

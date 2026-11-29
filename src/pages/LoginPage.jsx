@@ -125,6 +125,17 @@ function LoginPage({ onNavigate }) {
           <p className="auth-error" role="alert">{visibleError}</p>
         )}
 
+        {visibleError.toLowerCase().includes('verification') && (
+          <button
+            type="button"
+            className="auth-text-button auth-align-right"
+            onClick={() => onNavigate('verify-email')}
+            disabled={loading}
+          >
+            Verify your email
+          </button>
+        )}
+
         <button type="submit" className="auth-primary-button" disabled={loading}>
           {loading ? 'Logging in...' : 'Log in'}
         </button>

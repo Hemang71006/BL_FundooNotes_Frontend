@@ -25,6 +25,8 @@ const publicAuthPaths = [
   '/auth/login',
   '/auth/forgot-password',
   '/auth/reset-password',
+  '/auth/verify-email',
+  '/auth/resend-verification-email',
 ]
 
 function isPublicAuthRequest(url) {

@@ -8,6 +8,7 @@ import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
+import VerifyEmailPage from './pages/VerifyEmailPage'
 import './App.css'
 
 /*
@@ -18,9 +19,18 @@ import './App.css'
  * Description: Main application component demonstrating React fundamentals.
  */
 
+function initialAuthView() {
+  if (typeof window === 'undefined') return null
+
+  const isVerificationLink = window.location.pathname === '/verify-email'
+    || new URLSearchParams(window.location.search).has('token')
+
+  return isVerificationLink ? 'verify-email' : null
+}
+
 function App() {
   const { isAuthenticated, isRestoring, logout } = useAuth()
-  const [authView, setAuthView] = useState(null)
+  const [authView, setAuthView] = useState(initialAuthView)
   const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
@@ -52,6 +62,10 @@ function App() {
 
   if (authView === 'reset-password') {
     return <ResetPasswordPage onNavigate={setAuthView} />
+  }
+
+  if (authView === 'verify-email') {
+    return <VerifyEmailPage onNavigate={setAuthView} />
   }
 
   return (
