@@ -505,6 +505,78 @@
   overflow-wrap: anywhere;
 }
 
+.dashboard-heading-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.excel-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.excel-tools-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.excel-tools-actions label {
+  color: #555555;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.excel-tools-actions input[type='file'] {
+  max-width: 190px;
+  color: #555555;
+  font-size: 12px;
+}
+
+.excel-tools-actions button {
+  min-height: 38px;
+  padding: 8px 11px;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #444444;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.excel-tools-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.excel-tools-actions .excel-import-button {
+  border-color: #fbbc04;
+  background: #fbbc04;
+  color: #3b2e00;
+  font-weight: 700;
+}
+
+.excel-help,
+.excel-job-id {
+  color: #777777;
+  font-size: 11px;
+}
+
+.excel-status {
+  color: #317331;
+  font-size: 11px;
+}
+
+.excel-error {
+  color: #b42318;
+  font-size: 11px;
+}
+
 .create-note-button {
   flex-shrink: 0;
   padding: 11px 16px;
