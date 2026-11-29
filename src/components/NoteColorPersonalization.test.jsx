@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+import { NOTE_COLORS, getNoteColorStyle } from '../constants/colors'
 import NoteCard from './NoteCard'
 import NoteEditor from './NoteEditor'
 
@@ -44,6 +45,32 @@ describe('note color personalization', () => {
     expect(card).toHaveStyle({ backgroundColor: '#d8f3dc' })
   })
 
+  it('keeps readable text variables for every supported note color', () => {
+    NOTE_COLORS.filter((color) => color.value).forEach(({ value }) => {
+      const style = getNoteColorStyle(value)
+      expect(style['--note-bg']).toBe(value)
+      expect(style['--note-text']).toBe('#2f3540')
+      expect(style['--note-muted']).toBe('#4b5361')
+      expect(style['--note-surface']).toBe('rgba(255, 255, 255, 0.55)')
+    })
+  })
+
+  it('sets readable color variables for a light note card in either theme', () => {
+    render(
+      <NoteCard
+        note={{ id: 3, title: 'Yellow', description: 'Visible color', color: '#fff3c4' }}
+        onOpen={vi.fn()}
+        onAction={vi.fn()}
+      />,
+    )
+
+    const card = screen.getByRole('button', { name: 'Open note Yellow' }).closest('article')
+    expect(card).toHaveStyle({ backgroundColor: '#fff3c4' })
+    expect(card.style.getPropertyValue('--note-bg')).toBe('#fff3c4')
+    expect(card.style.getPropertyValue('--note-text')).toBe('#2f3540')
+    expect(card.style.getPropertyValue('--note-muted')).toBe('#4b5361')
+  })
+
   it('ignores an unsupported color instead of applying it to the card', () => {
     render(
       <NoteCard
@@ -55,5 +82,6 @@ describe('note color personalization', () => {
 
     const card = screen.getByRole('button', { name: 'Open note Plain' }).closest('article')
     expect(card.style.backgroundColor).toBe('')
+    expect(card.style.getPropertyValue('--note-bg')).toBe('')
   })
 })

@@ -1832,16 +1832,45 @@
   color: var(--dark-text);
 }
 
-[data-theme='dark'] .note-card,
-[data-theme='dark'] .note-card--colored {
-  border-color: var(--dark-border) !important;
-  background-color: var(--dark-surface) !important;
+[data-theme='dark'] .note-card:not(.note-card--colored) {
+  border-color: var(--dark-border);
+  background-color: var(--dark-surface);
   color: var(--dark-text);
 }
 
 [data-theme='dark'] .note-card--colored {
-  border-left: 4px solid var(--note-color, var(--dark-accent));
-  border-left-color: var(--note-color, var(--dark-accent)) !important;
+  border-color: var(--note-border, var(--dark-border));
+  background-color: var(--note-bg, var(--dark-surface));
+  color: var(--note-text, var(--dark-text));
+}
+
+[data-theme='dark'] .note-card--colored .note-card-title {
+  color: var(--note-text, var(--dark-text));
+}
+
+[data-theme='dark'] .note-card--colored .note-card-description {
+  color: var(--note-muted, var(--dark-text-muted));
+}
+
+[data-theme='dark'] .note-card--colored .note-card-actions {
+  border-top-color: var(--note-border, var(--dark-border));
+}
+
+[data-theme='dark'] .note-card--colored .note-card-actions button {
+  border-color: var(--note-border, var(--dark-border));
+  background-color: var(--note-surface, var(--dark-surface-raised));
+  color: var(--note-text, var(--dark-text));
+}
+
+[data-theme='dark'] .note-card--colored .note-card-actions button:not(:disabled):hover {
+  border-color: var(--note-border, var(--dark-border));
+  background-color: var(--note-surface, var(--dark-surface-raised));
+  color: var(--note-text, var(--dark-text));
+}
+
+[data-theme='dark'] .note-card--colored .note-card-actions .note-delete-action,
+[data-theme='dark'] .note-card--colored .note-card-actions .note-delete-action:not(:disabled):hover {
+  color: #9a2e28;
 }
 
 [data-theme='dark'] .note-card.pinned {
@@ -1985,7 +2014,8 @@
 }
 
 [data-theme='dark'] .pin-indicator {
-  background-color: #3b321c;
+  border-color: rgba(255, 232, 163, 0.45);
+  background-color: #1f2430;
   color: #ffe8a3;
 }
 
