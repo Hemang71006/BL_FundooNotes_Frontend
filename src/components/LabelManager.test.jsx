@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import LabelManager from './LabelManager'
 
@@ -28,5 +28,53 @@ describe('LabelManager', () => {
 
     const workRow = screen.getByRole('button', { name: 'Edit Work' }).closest('li')
     expect(workRow.querySelector('.managed-label-color-swatch')).toBeNull()
+  })
+
+  it('creates a label with a color chosen from the palette', async () => {
+    const onCreate = vi.fn().mockResolvedValue(undefined)
+    render(
+      <LabelManager
+        labels={[]}
+        loading={false}
+        error=""
+        onRetry={vi.fn()}
+        onCreate={onCreate}
+        onUpdate={vi.fn()}
+        onDelete={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    )
+
+    fireEvent.change(screen.getByLabelText('Label name'), { target: { value: 'Study' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Blue label color' }))
+    expect(screen.getByLabelText('Color (optional)')).toHaveValue('#d3e3fd')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Create label' }))
+
+    await waitFor(() => expect(onCreate).toHaveBeenCalledWith({
+      name: 'Study',
+      color: '#d3e3fd',
+    }))
+  })
+
+  it('rejects a malformed label color locally', () => {
+    render(
+      <LabelManager
+        labels={[]}
+        loading={false}
+        error=""
+        onRetry={vi.fn()}
+        onCreate={vi.fn()}
+        onUpdate={vi.fn()}
+        onDelete={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    )
+
+    fireEvent.change(screen.getByLabelText('Label name'), { target: { value: 'Study' } })
+    fireEvent.change(screen.getByLabelText('Color (optional)'), { target: { value: 'red' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Create label' }))
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Use a hex color')
   })
 })
